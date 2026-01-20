@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astana Bilim-Innovation High School</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+
+        .weather-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            transition: background 1s ease;
+        }
+
+        /* Weather backgrounds */
+        .sunny {
+            background: linear-gradient(to bottom, #87CEEB 0%, #98D8E8 100%);
+        }
+
+        .rainy {
+            background: linear-gradient(to bottom, #4A5F7A 0%, #617A8C 100%);
+        }
+
+        .snowy {
+            background: linear-gradient(to bottom, #B8C6DB 0%, #E8EDF2 100%);
+        }
+
+        .cloudy {
+            background: linear-gradient(to bottom, #757F9A 0%, #9BA5B8 100%);
+        }
+
+        /* Sun */
+        .sun {
+            position: absolute;
+            top: 80px;
+            right: 100px;
+            width: 100px;
+            height: 100px;
+            background: #FFD700;
+            border-radius: 50%;
+            box-shadow: 0 0 60px #FFD700;
+            display: none;
+        }
+
+        /* Rain drops */
+        .rain {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, transparent, #4A90E2);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Snow flakes */
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 20px;
+            animation: snow linear infinite;
+        }
+
+        @keyframes snow {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Clouds */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+            opacity: 0;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+        }
+
+        .cloud1 {
+            width: 100px;
+            height: 40px;
+            top: 100px;
+            left: 10%;
+            animation: float 20s linear infinite;
+        }
+
+        .cloud1::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 10px;
+        }
+
+        .cloud1::after {
+            width: 60px;
+            height: 40px;
+            top: -15px;
+            right: 10px;
+        }
+
+        .cloud2 {
+            width: 120px;
+            height: 45px;
+            top: 150px;
+            right: 20%;
+            animation: float 25s linear infinite;
+        }
+
+        .cloud2::before {
+            width: 60px;
+            height: 60px;
+            top: -30px;
+            left: 15px;
+        }
+
+        .cloud2::after {
+            width: 70px;
+            height: 45px;
+            top: -20px;
+            right: 15px;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateX(-100px);
+            }
+            to {
+                transform: translateX(100vw);
+            }
+        }
+
+        /* Content */
+        .content {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 30px;
+            background: rgba(255, 255, 255, 0.95);
+            margin-top: 50px;
+            margin-bottom: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #2C3E50;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #34495E;
+            font-size: 1.8em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #3498DB;
+            padding-bottom: 10px;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .weather-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2C3E50;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .highlight {
+            color: #E74C3C;
+            font-weight: bold;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-indicator" id="weatherText">☀️ Sunny</div>
+    
+    <div class="weather-container" id="weatherContainer">
+        <div class="sun" id="sun"></div>
+        <div class="cloud cloud1" id="cloud1"></div>
+        <div class="cloud cloud2" id="cloud2"></div>
+    </div>
+
+    <div class="content">
+        <h1>Astana Bilim-Innovation High School</h1>
+        <h2>For Gifted Boys</h2>
+        
+        <p>
+            Welcome to <span class="highlight">Astana Bilim-Innovation High School</span>, 
+            a prestigious educational institution dedicated to nurturing the talents of gifted boys 
+            in Kazakhstan's capital city. Our school stands as a beacon of academic excellence 
+            and innovation, providing world-class education and opportunities for exceptional students.
+        </p>
+
+        <h2>About Our School</h2>
+        <p>
+            Astana Bilim-Innovation High School is committed to developing young minds through 
+            rigorous academic programs, cutting-edge research opportunities, and comprehensive 
+            character development. We prepare our students not just for university success, 
+            but for becoming future leaders and innovators who will shape Kazakhstan and the world.
+        </p>
+
+        <h2>Our Values</h2>
+        <ul>
+            <li><strong>Excellence:</strong> We strive for the highest standards in all academic pursuits</li>
+            <li><strong>Innovation:</strong> We encourage creative thinking and problem-solving</li>
+            <li><strong>Integrity:</strong> We build character and ethical leadership</li>
+            <li><strong>Collaboration:</strong> We foster teamwork and community spirit</li>
+        </ul>
+
+        <h2>About Adilgani</h2>
+        <p>
+            <span class="highlight">Adilgani</span> represents the spirit of our school - a dedicated 
+            student who embodies the values of hard work, curiosity, and excellence. Like many of 
+            our students, Adilgani pursues academic achievement while contributing to the school 
+            community and preparing for a bright future.
+        </p>
+
+        <h2>Our Programs</h2>
+        <p>
+            Our curriculum combines traditional academic rigor with modern innovation. Students 
+            engage in advanced mathematics, sciences, languages, and humanities. We offer specialized 
+            programs in:
+        </p>
+        <ul>
+            <li>Advanced STEM (Science, Technology, Engineering, Mathematics)</li>
+            <li>Research and Innovation Projects</li>
+            <li>International Competitions and Olympiads</li>
+            <li>Leadership Development Programs</li>
+            <li>Foreign Language Excellence</li>
+        </ul>
+
+        <p>
+            Join us in our mission to develop the next generation of leaders, thinkers, and innovators 
+            who will make Kazakhstan proud on the global stage!
+        </p>
+    </div>
+
+    <script>
+        const weatherStates = ['sunny', 'snowy', 'rainy', 'cloudy'];
+        let currentWeatherIndex = 0;
+        const weatherContainer = document.getElementById('weatherContainer');
+        const weatherText = document.getElementById('weatherText');
+        const sun = document.getElementById('sun');
+        const cloud1 = document.getElementById('cloud1');
+        const cloud2 = document.getElementById('cloud2');
+
+        let raindrops = [];
+        let snowflakes = [];
+
+        function clearWeather() {
+            // Remove all rain drops
+            raindrops.forEach(drop => drop.remove());
+            raindrops = [];
+
+            // Remove all snowflakes
+            snowflakes.forEach(flake => flake.remove());
+            snowflakes = [];
+
+            // Hide sun
+            sun.style.display = 'none';
+
+            // Hide clouds
+            cloud1.style.opacity = '0';
+            cloud2.style.opacity = '0';
+        }
+
+        function createRain() {
+            for (let i = 0; i < 50; i++) {
+                const rain = document.createElement('div');
+                rain.className = 'rain';
+                rain.style.left = Math.random() * 100 + '%';
+                rain.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+                rain.style.animationDelay = Math.random() * 2 + 's';
+                weatherContainer.appendChild(rain);
+                raindrops.push(rain);
+            }
+        }
+
+        function createSnow() {
+            for (let i = 0; i < 30; i++) {
+                const snow = document.createElement('div');
+                snow.className = 'snowflake';
+                snow.textContent = '❄';
+                snow.style.left = Math.random() * 100 + '%';
+                snow.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                snow.style.animationDelay = Math.random() * 5 + 's';
+                snow.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                weatherContainer.appendChild(snow);
+                snowflakes.push(snow);
+            }
+        }
+
+        function changeWeather() {
+            clearWeather();
+
+            const weather = weatherStates[currentWeatherIndex];
+            weatherContainer.className = 'weather-container ' + weather;
+
+            switch(weather) {
+                case 'sunny':
+                    weatherText.textContent = '☀️ Sunny';
+                    sun.style.display = 'block';
+                    break;
+                case 'rainy':
+                    weatherText.textContent = '🌧️ Rainy';
+                    createRain();
+                    break;
+                case 'snowy':
+                    weatherText.textContent = '❄️ Snowy';
+                    createSnow();
+                    break;
+                case 'cloudy':
+                    weatherText.textContent = '☁️ Cloudy';
+                    cloud1.style.opacity = '1';
+                    cloud2.style.opacity = '1';
+                    break;
+            }
+
+            currentWeatherIndex = (currentWeatherIndex + 1) % weatherStates.length;
+        }
+
+        // Initialize with sunny weather
+        changeWeather();
+
+        // Change weather every 10 seconds
+        setInterval(changeWeather, 10000);
+    </script>
+</body>
+</html>
